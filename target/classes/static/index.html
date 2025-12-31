@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Employee Management CRUD App</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f8;
+            padding: 30px;
+        }
+
+        h2 {
+            margin-bottom: 10px;
+        }
+
+        .card {
+            background: white;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+        }
+
+        input {
+            padding: 8px;
+            margin-right: 10px;
+            margin-top: 10px;
+        }
+
+        button {
+            padding: 8px 14px;
+            cursor: pointer;
+            border: none;
+            border-radius: 4px;
+        }
+
+        .add-btn { background: #0d6efd; color: white; }
+        .update-btn { background: #198754; color: white; }
+        .delete-btn { background: #dc3545; color: white; }
+        .refresh-btn { background: #6c757d; color: white; }
+
+        table {
+            width: 100%;
+            margin-top: 15px;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            border: 1px solid #ccc;
+            padding: 8px;
+            text-align: center;
+        }
+
+        th {
+            background: #0d6efd;
+            color: white;
+        }
+    </style>
+</head>
+
+<body>
+
+<h1>Employee Management CRUD App</h1>
+
+<!-- ADD EMPLOYEE -->
+<div class="card">
+    <h2>Add New Employee</h2>
+    <input type="text" id="empName" placeholder="Employee Name">
+    <input type="text" id="empDept" placeholder="Department">
+    <button class="add-btn" onclick="addEmployee()">Add</button>
+</div>
+
+<!-- UPDATE EMPLOYEE -->
+<div class="card">
+    <h2>Update Existing Employee</h2>
+    <input type="number" id="updateId" placeholder="Employee ID">
+    <input type="text" id="updateName" placeholder="Updated Name">
+    <input type="text" id="updateDept" placeholder="Updated Department">
+    <button class="update-btn" onclick="updateEmployee()">Update</button>
+</div>
+
+<!-- DELETE EMPLOYEE -->
+<div class="card">
+    <h2>Remove Employee</h2>
+    <input type="number" id="deleteId" placeholder="Employee ID">
+    <button class="delete-btn" onclick="deleteEmployee()">Delete</button>
+</div>
+
+<!-- VIEW EMPLOYEES -->
+<div class="card">
+    <h2>Employee List</h2>
+    <button class="refresh-btn" onclick="loadEmployees()">Refresh List</button>
+
+    <table>
+        <thead>
+        <tr>
+            <th>ID</th>
+            <th>Employee Name</th>
+            <th>Department</th>
+        </tr>
+        </thead>
+        <tbody id="employeeTable"></tbody>
+    </table>
+</div>
+
+<script>
+    const BASE_URL = "http://localhost:8081/employees";
+
+    function addEmployee() {
+        const name = document.getElementById("empName").value;
+        const dept = document.getElementById("empDept").value;
+
+        fetch(BASE_URL, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                employeeName: name,
+                department: dept
+            })
+        })
+            .then(res => res.text())
+            .then(msg => {
+                alert(msg);
+                loadEmployees();
+            });
+    }
+
+    function updateEmployee() {
+        const id = document.getElementById("updateId").value;
+        const name = document.getElementById("updateName").value;
+        const dept = document.getElementById("updateDept").value;
+
+        fetch(`${BASE_URL}/${id}`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                employeeName: name,
+                department: dept
+            })
+        })
+            .then(res => res.text())
+            .then(msg => {
+                alert(msg);
+                loadEmployees();
+            });
+    }
+
+    function deleteEmployee() {
+        const id = document.getElementById("deleteId").value;
+
+        fetch(`${BASE_URL}/${id}`, {
+            method: "DELETE"
+        })
+            .then(res => res.text())
+            .then(msg => {
+                alert(msg);
+                loadEmployees();
+            });
+    }
+
+    function loadEmployees() {
+        fetch(BASE_URL)
+            .then(res => res.json())
+            .then(data => {
+                const table = document.getElementById("employeeTable");
+                table.innerHTML = "";
+
+                data.forEach(emp => {
+                    table.innerHTML += `
+                    <tr>
+                        <td>${emp.id}</td>
+                        <td>${emp.employeeName}</td>
+                        <td>${emp.department}</td>
+                    </tr>
+                `;
+                });
+            });
+    }
+</script>
+
+</body>
+</html>
